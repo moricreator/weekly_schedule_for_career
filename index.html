@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>주간 시간표 - 이직 준비 & 연애 & 운동 & 집안일</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+    background: #F7F6F2;
+    color: #2C2C2A;
+    margin: 0;
+    padding: 32px 16px;
+    line-height: 1.6;
+  }
+  .container { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 20px; font-weight: 500; margin-bottom: 4px; }
+  .subtitle { font-size: 14px; color: #5F5E5A; margin-bottom: 20px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tab-btn {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px;
+    border: 0.5px solid #D3D1C7;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+    color: #2C2C2A;
+  }
+  .tab-btn.active { background: #FFFFFF; border-color: #888780; }
+  .legend { display: flex; gap: 14px; margin-bottom: 20px; flex-wrap: wrap; }
+  .legend span { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #5F5E5A; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  #grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .card {
+    background: #FFFFFF;
+    border: 0.5px solid #D3D1C7;
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .card .day { font-weight: 500; font-size: 14px; margin-bottom: 2px; }
+  .card .time { font-size: 12px; color: #888780; margin-bottom: 8px; }
+  .item { border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; }
+  .item .label { font-size: 12px; font-weight: 500; }
+  .item .sub { font-size: 11px; opacity: 0.85; }
+  .footnote { font-size: 12px; color: #5F5E5A; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>주간 시간표</h1>
+  <div class="subtitle">이직 준비 · 연애 · 운동 · 집안일 배분 (8~10월)</div>
+
+  <div class="tabs">
+    <button id="btn-prep" class="tab-btn active">8~9월 초 준비기</button>
+    <button id="btn-interview" class="tab-btn">9월 중~10월 지원·면접기</button>
+  </div>
+
+  <div class="legend">
+    <span><span class="dot" style="background:#D85A30"></span>이직 준비</span>
+    <span><span class="dot" style="background:#D4537E"></span>연애</span>
+    <span><span class="dot" style="background:#1D9E75"></span>운동</span>
+    <span><span class="dot" style="background:#888780"></span>집안일</span>
+  </div>
+
+  <div id="grid"></div>
+
+  <div class="footnote">*10월에 이직 마무리 시 기존의 이직 블록을 연애 or 휴식으로 변경. 연애(게임)은 그대로 유지 가능</div>
+</div>
+
+<script>
+const data = {
+  prep: [
+    {day:'월', time:'20:30-22:00', items:[{c:'coral',l:'이직 준비',s:'채용공고 리서치'}]},
+    {day:'화', time:'20:30-22:00', items:[{c:'pink',l:'연애',s:'길드 게임'}]},
+    {day:'수', time:'20:30-22:00', items:[{c:'coral',l:'이직 준비',s:'포트폴리오 정리'}]},
+    {day:'목', time:'저녁', items:[{c:'teal',l:'운동',s:'헬스장'}]},
+    {day:'금', time:'19:00-22:00', items:[{c:'pink',l:'연애',s:'길드 게임 (여유롭게)'}]},
+    {day:'토', time:'오전 / 낮~저녁', items:[{c:'teal',l:'운동',s:'헬스장'},{c:'gray',l:'집안일',s:'1.5시간'},{c:'pink',l:'연애/휴식',s:'자유시간'}]},
+    {day:'일', time:'오전 / 낮~저녁', items:[{c:'teal',l:'운동',s:'헬스장'},{c:'gray',l:'집안일',s:'마무리'},{c:'pink',l:'휴식',s:'자유시간'}]},
+  ],
+  interview: [
+    {day:'월', time:'20:30-22:00', items:[{c:'coral',l:'이직 준비',s:'자소서·지원'}]},
+    {day:'화', time:'20:30-22:00', items:[{c:'pink',l:'연애',s:'길드 게임'}]},
+    {day:'수', time:'20:30-22:00', items:[{c:'coral',l:'면접 준비',s:'예상질문·모의면접'}]},
+    {day:'목', time:'저녁', items:[{c:'teal',l:'운동',s:'헬스장'}]},
+    {day:'금', time:'19:00-22:00', items:[{c:'pink',l:'연애',s:'재충전 요일'}]},
+    {day:'토', time:'오전 / 낮~저녁', items:[{c:'teal',l:'운동',s:'헬스장'},{c:'gray',l:'집안일',s:'1.5시간'},{c:'coral',l:'면접 집중',s:'2~3시간'}]},
+    {day:'일', time:'오전 / 낮~저녁', items:[{c:'teal',l:'운동',s:'헬스장'},{c:'gray',l:'집안일',s:'병행'},{c:'coral',l:'이직 마무리',s:'서류 등'}]},
+  ]
+};
+
+const colors = {
+  coral:{bg:'#FAECE7',dark:'#712B13'},
+  pink:{bg:'#FBEAF0',dark:'#72243E'},
+  teal:{bg:'#E1F5EE',dark:'#085041'},
+  gray:{bg:'#F1EFE8',dark:'#444441'}
+};
+
+function render(phase){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  data[phase].forEach(d=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+    let html = '<div class="day">'+d.day+'</div>';
+    html += '<div class="time">'+d.time+'</div>';
+    d.items.forEach(it=>{
+      const c = colors[it.c];
+      html += '<div class="item" style="background:'+c.bg+'">';
+      html += '<div class="label" style="color:'+c.dark+'">'+it.l+'</div>';
+      html += '<div class="sub" style="color:'+c.dark+'">'+it.s+'</div>';
+      html += '</div>';
+    });
+    card.innerHTML = html;
+    grid.appendChild(card);
+  });
+}
+
+function setActive(phase){
+  document.getElementById('btn-prep').classList.toggle('active', phase==='prep');
+  document.getElementById('btn-interview').classList.toggle('active', phase==='interview');
+  render(phase);
+}
+
+document.getElementById('btn-prep').addEventListener('click', ()=>setActive('prep'));
+document.getElementById('btn-interview').addEventListener('click', ()=>setActive('interview'));
+setActive('prep');
+</script>
+</body>
+</html>
